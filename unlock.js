@@ -31,7 +31,7 @@ function createMediaLoader(revision, key) {
 async function prepareDocument(html, media) {
   // Images and videos load as their section approaches the viewport. Inline
   // styles and the audio playlist need normal URLs when the original code runs.
-  const deferred = html.replace(/<(?:img|video|source)\b[^>]*>/gi, tag => tag.replace(
+  const deferred = html.replace(/<(?:img|video|source)\b[^>]*>/gi, tag => /\sdata-gift-eager(?=\s|>)/i.test(tag) ? tag : tag.replace(
     /\b(src|poster)="(assets\/[\w./?=-]+)"/g,
     (_, attribute, reference) => `data-gift-${attribute}="${encodeURIComponent(reference)}"`,
   )).replace('photo.src = sourcePhoto.currentSrc || sourcePhoto.src;', `
