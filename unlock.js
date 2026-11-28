@@ -95,6 +95,7 @@ function startDeferredMedia(media) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   button.disabled = true;
+  field.blur();
   status.textContent = 'Das Geschenk wird geöffnet …';
   try {
     if (window.top !== window || !crypto.subtle) throw new Error('Unsupported browser');
@@ -110,9 +111,15 @@ form.addEventListener('submit', async event => {
     status.textContent = 'Die Erinnerungen werden vorbereitet …';
     const documentHtml = await prepareDocument(html, media);
     field.value = '';
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(history.state, '', base.pathname + location.search);
     document.open();
     document.write(documentHtml);
     document.close();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
     startDeferredMedia(media);
   } catch (error) {
     status.textContent = error.name === 'OperationError'
