@@ -43,7 +43,7 @@ form.addEventListener('submit', async event => {
     field.value = '';
     document.open();
     navigator.serviceWorker.addEventListener('message', event => {
-      if (event.source?.scriptURL !== controller.scriptURL || event.data !== 'gift-media-key') return;
+      if (event.data !== 'gift-media-key') return;
       event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
     document.write(html);
