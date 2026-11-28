@@ -3,6 +3,7 @@ const field = document.querySelector('#passphrase');
 const button = form.querySelector('button');
 const status = document.querySelector('#status');
 const base = new URL('./', location.href);
+const mediaRevision = 'ffd16c11431d37581bb25b8c';
 
 async function controllerForGift() {
   await navigator.serviceWorker.register(new URL('seal-worker.js', base), { scope: base.href });
@@ -43,7 +44,7 @@ form.addEventListener('submit', async event => {
     document.open();
     navigator.serviceWorker.addEventListener('message', event => {
       if (event.source?.scriptURL !== controller.scriptURL || event.data !== 'gift-media-key') return;
-      event.ports[0]?.postMessage({ key, revision });
+      event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
     document.write(html);
     document.close();
