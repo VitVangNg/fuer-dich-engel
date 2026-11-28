@@ -6,8 +6,7 @@
 <title>Für dich, Engel</title>
 <style>
 * { box-sizing: border-box }
-html { background: #f2eafa }
-body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; background: #f2eafa; color: #382348; font: 1rem system-ui, sans-serif }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; background: #f2eafa; color: #382348; font: 1rem system-ui, sans-serif }
 main { width: min(100%, 26rem); padding: 2rem; border: 1px solid #deceed; border-radius: 1.25rem; background: #fffaff; box-shadow: 0 1rem 3rem #38234815 }
 h1 { margin: 0 0 1.4rem; font: 2.5rem Georgia, serif }
 label, input, button { display: block; width: 100%; font: inherit }
@@ -15,24 +14,17 @@ input, button { min-height: 2.85rem; margin-top: .5rem; padding: .65rem .8rem; b
 button { margin-top: .9rem; background: #634181; color: white; cursor: pointer }
 button:disabled { opacity: .65; cursor: wait }
 #status { margin: .9rem 0 0; min-height: 1.4em }
-#password-help { margin: .55rem 0 0; font-size: .875rem; line-height: 1.45; color: #624a71 }
-.account-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 </style>
 <main>
   <h1>Für dich, Engel</h1>
-  <form id="unlock" autocomplete="on">
-    <div class="account-field" aria-hidden="true">
-      <label for="gift-account">Konto</label>
-      <input id="gift-account" name="username" type="text" value="Isi" autocomplete="username" tabindex="-1">
-    </div>
+  <form id="unlock">
     <label for="passphrase">Passwort</label>
-    <input id="passphrase" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="password-help">
-    <p id="password-help">Gespeichert in Apple „Passwörter“? Tippe ins Feld und wähle „Passwörter“. Face ID kann das Ausfüllen bestätigen.</p>
+    <input id="passphrase" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
     <button type="submit">Geschenk öffnen</button>
     <p id="status" role="status"></p>
   </form>
   <noscript>Bitte aktiviere JavaScript in Safari, um das Geschenk zu öffnen.</noscript>
 </main>
-<script src="crypto.js?v=14" defer></script>
-<script src="unlock.js?v=12" defer></script>
+<script src="crypto.js?v=9fddc1f" defer></script>
+<script src="unlock.js?v=9fddc1f" defer></script>
 </html>

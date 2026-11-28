@@ -4,9 +4,7 @@ const encoder = new TextEncoder();
 async function decryptFile(base, revision, path, key) {
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(path));
   const name = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-  const url = new URL(`payload/${revision}/${name}.bin`, base);
-  if (path === 'index.html') url.searchParams.set('v', '14');
-  const response = await fetch(url, path === 'index.html' ? { cache: 'no-store' } : undefined);
+  const response = await fetch(new URL(`payload/${revision}/${name}.bin`, base), { cache: 'no-store' });
   if (!response.ok) throw new Error('Encrypted file unavailable');
   const bytes = new Uint8Array(await response.arrayBuffer());
   return crypto.subtle.decrypt({
