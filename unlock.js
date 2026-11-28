@@ -7,7 +7,7 @@ const base = new URL('./', location.href);
 const contentTypes = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
   svg: 'image/svg+xml', gif: 'image/gif', avif: 'image/avif', mp3: 'audio/mpeg',
-  mp4: 'video/mp4', webm: 'video/webm', m4a: 'audio/mp4', woff2: 'font/woff2',
+  mp4: 'video/mp4', webm: 'video/webm', m4a: 'audio/mp4', woff2: 'font/woff2', ttf: 'font/ttf',
 };
 const assetReference = /assets\/(?:[\w.-]+\/)*[\w.-]+(?:\?v=[\w.-]+)?/g;
 
