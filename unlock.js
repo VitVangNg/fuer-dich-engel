@@ -79,8 +79,8 @@ function startDeferredMedia(media) {
     const target = node.tagName === 'SOURCE' ? node.closest('video, audio') : node;
     if (!target || targets.has(target)) return;
     targets.add(target);
-    if (observer) observer.observe(target);
-    else load(target);
+    if (!observer || target.hasAttribute('data-gift-priority')) load(target);
+    else observer.observe(target);
   }
   function scan(root) {
     if (root.matches?.(selector)) watch(root);
