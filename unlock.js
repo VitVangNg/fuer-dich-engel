@@ -120,6 +120,9 @@ function initializeGiftMenuNavigation() {
 }
 
 function initializeGiftAnimationUpdates() {
+  const recordLabel = document.querySelector('#song .record span');
+  if (recordLabel) recordLabel.textContent = 'Bei dir bin ich zu Hause';
+
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style');
   style.textContent = ".gift-apartment-photo { position: relative; overflow: hidden; }\n.gift-apartment-photo .gift-apartment-roller { position: absolute; inset: 0; pointer-events: none; }\n.gift-apartment-roller .roller {\n  position: absolute;\n  width: 20%;\n  height: clamp(12px, 2.7vh, 24px);\n  left: 0;\n  top: 100%;\n  transform: translateY(-50%);\n  border-radius: 5px;\n  background: repeating-linear-gradient(93deg, #fff2 0 1px, transparent 1px 3px), linear-gradient(#fff3ed, #d1b7cd 60%, #a386a2);\n  box-shadow: inset 0 0 0 1px #654e6866, 0 4px 8px #2c19335c;\n}\n.gift-apartment-roller .roller::before {\n  content: \"\";\n  position: absolute;\n  left: 100%;\n  top: 50%;\n  width: 8px;\n  height: 28px;\n  border: solid #a29aa1;\n  border-width: 3px 3px 0 0;\n  border-radius: 0 5px 0 0;\n  box-shadow: 1px -1px #fff7;\n}\n.gift-apartment-roller .roller::after {\n  content: \"\";\n  position: absolute;\n  left: calc(100% + 5px);\n  top: calc(50% + 23px);\n  width: 10px;\n  height: 30px;\n  border-radius: 4px;\n  background: linear-gradient(90deg, #523c54, #87668b 35%, #483447);\n  box-shadow: 1px 2px 4px #2c19334d;\n}\n\n.gift-apartment-photo { width: fit-content; max-width: 100%; margin-inline: auto; }\n.gift-apartment-photo > img { display: block; }\n.gift-silver-star { margin: 0 0 1.25rem; overflow: hidden; border-radius: 12px; }\n.gift-silver-star svg { display: block; width: 100%; height: auto; }\n.gift-silver-star .gift-silver-rail { fill: none;  }\n.gift-silver-star .gift-silver-bubble { opacity: 0; transition: opacity .16s ease; }\n.gift-silver-star .gift-silver-bubble[data-visible] { opacity: 1; }\n";
@@ -335,7 +338,7 @@ form.addEventListener('submit', async event => {
       event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
     document.write(html);
-    document.write('<link rel="stylesheet" href="seasonal.css?v=winter3">');
+    document.write('<link rel="stylesheet" href="seasonal.css?v=album4">');
     if (typeof installSeasonalDecor === 'function') {
       const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
       document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);
