@@ -359,7 +359,7 @@ form.addEventListener('submit', async event => {
       return;
     }
 
-    const calendar = new TextDecoder().decode(await decryptFile(base, revision, 'advent-2026.html', key));
+    const calendar = new TextDecoder().decode(await decryptFile(base, revision, 'advent-2026-v2.html', key));
     field.value = '';
     document.open();
     document.write(calendar);
