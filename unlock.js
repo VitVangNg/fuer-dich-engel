@@ -81,7 +81,7 @@ async function controllerForGift() {
 function initializeGiftAnimationUpdates() {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style');
-  style.textContent = ".gift-apartment-photo { position: relative; overflow: hidden; }\n.gift-apartment-photo .gift-apartment-roller { position: absolute; inset: 0; pointer-events: none; }\n.gift-apartment-roller .roller {\n  position: absolute;\n  width: 20%;\n  height: clamp(12px, 2.7vh, 24px);\n  left: 0;\n  top: 100%;\n  transform: translateY(-50%);\n  border-radius: 5px;\n  background: repeating-linear-gradient(93deg, #fff2 0 1px, transparent 1px 3px), linear-gradient(#fff3ed, #d1b7cd 60%, #a386a2);\n  box-shadow: inset 0 0 0 1px #654e6866, 0 4px 8px #2c19335c;\n}\n.gift-apartment-roller .roller::before {\n  content: \"\";\n  position: absolute;\n  left: 100%;\n  top: 50%;\n  width: 8px;\n  height: 28px;\n  border: solid #a29aa1;\n  border-width: 3px 3px 0 0;\n  border-radius: 0 5px 0 0;\n  box-shadow: 1px -1px #fff7;\n}\n.gift-apartment-roller .roller::after {\n  content: \"\";\n  position: absolute;\n  left: calc(100% + 5px);\n  top: calc(50% + 23px);\n  width: 10px;\n  height: 30px;\n  border-radius: 4px;\n  background: linear-gradient(90deg, #523c54, #87668b 35%, #483447);\n  box-shadow: 1px 2px 4px #2c19334d;\n}\n\n.gift-apartment-photo { width: fit-content; max-width: 100%; margin-inline: auto; }\n.gift-apartment-photo > img { display: block; }\n.gift-silver-star { margin: 0 0 1.25rem; overflow: hidden; border-radius: 12px; }\n.gift-silver-star svg { display: block; width: 100%; height: auto; }\n.gift-silver-star .gift-silver-rail { fill: none; stroke: #35394e; stroke-width: 5; }\n.gift-silver-star .gift-silver-bubble { opacity: 0; transition: opacity .16s ease; }\n.gift-silver-star .gift-silver-bubble[data-visible] { opacity: 1; }\n";
+  style.textContent = ".gift-apartment-photo { position: relative; overflow: hidden; }\n.gift-apartment-photo .gift-apartment-roller { position: absolute; inset: 0; pointer-events: none; }\n.gift-apartment-roller .roller {\n  position: absolute;\n  width: 20%;\n  height: clamp(12px, 2.7vh, 24px);\n  left: 0;\n  top: 100%;\n  transform: translateY(-50%);\n  border-radius: 5px;\n  background: repeating-linear-gradient(93deg, #fff2 0 1px, transparent 1px 3px), linear-gradient(#fff3ed, #d1b7cd 60%, #a386a2);\n  box-shadow: inset 0 0 0 1px #654e6866, 0 4px 8px #2c19335c;\n}\n.gift-apartment-roller .roller::before {\n  content: \"\";\n  position: absolute;\n  left: 100%;\n  top: 50%;\n  width: 8px;\n  height: 28px;\n  border: solid #a29aa1;\n  border-width: 3px 3px 0 0;\n  border-radius: 0 5px 0 0;\n  box-shadow: 1px -1px #fff7;\n}\n.gift-apartment-roller .roller::after {\n  content: \"\";\n  position: absolute;\n  left: calc(100% + 5px);\n  top: calc(50% + 23px);\n  width: 10px;\n  height: 30px;\n  border-radius: 4px;\n  background: linear-gradient(90deg, #523c54, #87668b 35%, #483447);\n  box-shadow: 1px 2px 4px #2c19334d;\n}\n\n.gift-apartment-photo { width: fit-content; max-width: 100%; margin-inline: auto; }\n.gift-apartment-photo > img { display: block; }\n.gift-silver-star { margin: 0 0 1.25rem; overflow: hidden; border-radius: 12px; }\n.gift-silver-star svg { display: block; width: 100%; height: auto; }\n.gift-silver-star .gift-silver-rail { fill: none;  }\n.gift-silver-star .gift-silver-bubble { opacity: 0; transition: opacity .16s ease; }\n.gift-silver-star .gift-silver-bubble[data-visible] { opacity: 1; }\n";
   document.head.append(style);
 
   function animateApartmentPhoto(photo, toggle) {
@@ -173,35 +173,83 @@ function initializeGiftAnimationUpdates() {
     if (typeof effects === 'object' && effects) delete effects.europapark;
     const stage = document.createElement('div');
     stage.className = 'gift-silver-star';
-    stage.innerHTML = "<svg viewBox=\"0 0 640 290\" role=\"img\" aria-label=\"Ein Silver-Star-Wagen erklimmt einen hohen Hügel und fährt steil hinab\">\n<defs><linearGradient id=\"gift-silver-sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#cfdff9\"/><stop offset=\"1\" stop-color=\"#f8e9e9\"/></linearGradient></defs>\n<rect width=\"640\" height=\"290\" fill=\"url(#gift-silver-sky)\"/>\n<path d=\"M0 271H640\" stroke=\"#a9a0b7\" stroke-width=\"2\"/>\n<path d=\"M75 199V271M123 155V271M170 100V271M216 48V271M263 38V271M309 89V271M357 182V271M406 240V271M458 223V271M515 193V271M572 223V271\" fill=\"none\" stroke=\"#7b7892\" stroke-width=\"2\" opacity=\".65\"/>\n<path class=\"gift-silver-rail\" d=\"M18 238C108 212 164 112 216 48C237 23 263 23 280 48\"/>\n<path class=\"gift-silver-rail\" d=\"M280 48C323 94 353 247 411 246C436 245 450 227 464 217\"/>\n<path class=\"gift-silver-rail\" d=\"M464 217C510 168 548 190 575 225S611 248 630 244\"/>\n<g class=\"gift-silver-train\" transform=\"translate(24 234)\">\n<path d=\"M-25 -9H27L22 1H-22Z\" fill=\"#6a275c\" stroke=\"#fff5ff\" stroke-width=\"1.5\"/>\n<path d=\"M-21 -10V-18H-11V-10M-5 -10V-18H5V-10M11 -10V-18H21V-10\" fill=\"#ba70a1\"/>\n<circle cx=\"-16\" cy=\"2\" r=\"3\" fill=\"#383447\"/><circle cx=\"0\" cy=\"2\" r=\"3\" fill=\"#383447\"/><circle cx=\"16\" cy=\"2\" r=\"3\" fill=\"#383447\"/>\n</g>\n<g class=\"gift-silver-bubble\" aria-hidden=\"true\">\n<path d=\"M407 48H597Q609 48 609 60V83Q609 95 597 95H448L426 111L432 95H407Q395 95 395 83V60Q395 48 407 48Z\" fill=\"#fffafc\" stroke=\"#8f5681\" stroke-width=\"2\"/>\n<text x=\"502\" y=\"78\" text-anchor=\"middle\" fill=\"#57304d\" font-size=\"21\" font-family=\"system-ui, sans-serif\">Aaaaaaaahhhhhhhh!</text>\n</g></svg>";
+    const trackSections = [
+      'M30 258 L222 84 C246 62 266 35 289 39 C303 41 312 51 318 63',
+      'M318 63 C344 113 364 243 427 251 C456 255 476 227 493 203',
+      'M493 203 C522 162 546 164 571 194 C589 216 611 249 646 249',
+    ];
+    stage.innerHTML = `
+      <svg viewBox="0 0 680 290" role="img" aria-label="Silver Star mit silbergrauer Stahlschiene, dunklem Zug und steiler erster Abfahrt">
+        <defs>
+          <linearGradient id="gift-silver-sky" x2="0%" y2="100%">
+            <stop stop-color="#7eb8e6"/><stop offset="1" stop-color="#e1eff5"/>
+          </linearGradient>
+          <g id="gift-silver-row">
+            <path d="M-7 -5H8L7 0H-7Z" fill="#222b36" stroke="#828d9d" stroke-width=".8"/>
+            <path d="M-6 -5L-7 -13Q-5 -16 -2 -13L0 -5M0 -5L-1 -13Q1 -16 4 -13L6 -5" fill="#263140" stroke="#a3aeb9" stroke-width=".7"/>
+            <path d="M-5 -10L-2 -6M1 -10L4 -6" stroke="#839cc0" stroke-width="1.5"/>
+          </g>
+        </defs>
+        <rect width="680" height="290" fill="url(#gift-silver-sky)"/>
+        <path d="M15 66Q32 47 54 58Q79 39 105 63H138M444 81Q467 56 494 75Q527 56 551 78H601" fill="none" stroke="#f4fbff" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+        <path d="M0 265Q65 251 120 263T240 264T360 261T480 264T600 262T680 260V290H0Z" fill="#799477"/>
+        <path d="M0 277H680" stroke="#55745d" stroke-width="2"/>
+        <g fill="none" stroke="#465665" stroke-width="5" stroke-linecap="round">
+          <path d="M65 226L58 278M115 181L101 278M170 131L155 278M226 81L210 278M278 45L249 278M302 49L334 278M329 90L356 278M350 151L385 278M383 218L406 278M448 249L459 278M496 202L482 278M543 174L530 278M575 199L591 278M614 239L627 278"/>
+          <path d="M198 278L226 81L254 278M265 278L302 49L319 278M521 278L543 174L559 278" stroke="#5d6e7c" stroke-width="2.5"/>
+        </g>
+        <path d="M31 250L221 77" stroke="#687887" stroke-width="2" stroke-dasharray="3 3"/>
+        ${trackSections.map(d => `<path class="gift-silver-rail" d="${d}" stroke="#687989" stroke-width="10"/><path d="${d}" fill="none" stroke="#c7d1d9" stroke-width="6"/><path d="${d}" fill="none" stroke="#f0f3f5" stroke-width="1.5" transform="translate(0 -2)"/>`).join('')}
+        ${Array.from({ length: 9 }, (_, i) => `<g class="gift-silver-row" transform="translate(${30 - i * 2} 258)"><use href="#gift-silver-row"/>${i === 0 ? '<path d="M0 -8H11L15 -4L10 -1H0Z" fill="#293642" stroke="#b6c3d0" stroke-width="1"/><path d="M4 -5H10" stroke="#e0e8f1" stroke-width="1"/>' : ''}</g>`).join('')}
+        <g class="gift-silver-bubble" aria-hidden="true">
+          <path d="M425 42H625Q637 42 637 54V78Q637 90 625 90H469L443 107L451 90H425Q413 90 413 78V54Q413 42 425 42Z" fill="#fffdfd" stroke="#54718c" stroke-width="2"/>
+          <text x="525" y="72" text-anchor="middle" fill="#293e54" font-size="21" font-family="system-ui, sans-serif">Aaaaaaaahhhhhhhh!</text>
+        </g>
+      </svg>`;
     const oldStage = coasterBody.querySelector('.theme-stage, .silver-star-stage, .silver-star-animation');
     if (oldStage && !oldStage.querySelector('img, picture, video, a, button, p')) oldStage.replaceWith(stage);
     else coasterBody.querySelector('h2')?.after(stage);
 
     const tracks = [...stage.querySelectorAll('.gift-silver-rail')];
-    const train = stage.querySelector('.gift-silver-train');
+    const rows = [...stage.querySelectorAll('.gift-silver-row')];
     const bubble = stage.querySelector('.gift-silver-bubble');
     let frame;
-    function moveTrain(path, distance) {
-      const length = path.getTotalLength();
-      const position = path.getPointAtLength(distance * length);
-      const before = path.getPointAtLength(Math.max(0, distance * length - 1));
-      const after = path.getPointAtLength(Math.min(length, distance * length + 1));
-      const angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI;
-      train.setAttribute('transform', `translate(${position.x} ${position.y}) rotate(${angle})`);
+    function moveTrain(section, fraction) {
+      rows.forEach((row, index) => {
+        let pathIndex = section;
+        let path = tracks[pathIndex];
+        let length = path.getTotalLength();
+        let distance = fraction * length - index * 10;
+        while (distance < 0 && pathIndex > 0) {
+          path = tracks[--pathIndex];
+          length = path.getTotalLength();
+          distance += length;
+        }
+        row.removeAttribute('visibility');
+        if (distance < 0) {
+          row.setAttribute('visibility', 'hidden');
+          return;
+        }
+        const position = path.getPointAtLength(distance);
+        const before = path.getPointAtLength(Math.max(0, distance - 1));
+        const after = path.getPointAtLength(Math.min(length, distance + 1));
+        const angle = Math.atan2(after.y - before.y, after.x - before.x) * 180 / Math.PI;
+        row.setAttribute('transform', `translate(${position.x} ${position.y}) rotate(${angle})`);
+      });
     }
+    moveTrain(0, 0.24);
     coasterToggle.addEventListener('change', () => {
       cancelAnimationFrame(frame);
       bubble.removeAttribute('data-visible');
-      moveTrain(tracks[0], 0);
+      moveTrain(0, 0.24);
       if (!coasterToggle.checked || reducedMotion.matches) return;
       let start;
       function animate(now) {
         start ??= now;
         const elapsed = now - start;
-        if (elapsed < 3700) moveTrain(tracks[0], elapsed / 3700);
-        else if (elapsed < 4700) moveTrain(tracks[1], ((elapsed - 3700) / 1000) ** 1.55);
-        else moveTrain(tracks[2], Math.min(1, (elapsed - 4700) / 1200));
+        if (elapsed < 3700) moveTrain(0, 0.24 + 0.76 * elapsed / 3700);
+        else if (elapsed < 4700) moveTrain(1, ((elapsed - 3700) / 1000) ** 1.55);
+        else moveTrain(2, Math.min(1, (elapsed - 4700) / 1200));
         bubble.toggleAttribute('data-visible', (elapsed >= 3975 && elapsed < 4550) || (elapsed >= 4750 && elapsed < 5500));
         if (elapsed < 5900 && coasterToggle.checked) frame = requestAnimationFrame(animate);
       }
