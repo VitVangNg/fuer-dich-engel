@@ -2,6 +2,7 @@ function installSeasonalDecor(branchSource, previewMonth) {
   const month = previewMonth ?? Number(new Intl.DateTimeFormat('en', {
     month: 'numeric', timeZone: 'Europe/Berlin',
   }).format(new Date()));
+  document.documentElement.toggleAttribute('data-gift-branch', month === 12);
   const season = month >= 3 && month <= 5 ? 'spring' : [12, 1, 2].includes(month) ? 'winter' : 'off';
   document.documentElement.dataset.giftSeason = season;
   document.querySelector('.gift-winter')?.remove();

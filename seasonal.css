@@ -1,10 +1,11 @@
+:root { --gift-branch-width: clamp(120px, 22vw, 350px); }
 :root[data-gift-season]:not([data-gift-season="spring"]) :is(.butterfly-sky, .corner-butterfly) { display: none; }
 .gift-winter { position: fixed; inset: 0; z-index: 115; overflow: hidden; pointer-events: none; }
 .gift-winter-branch {
   position: absolute;
   top: -1px;
   left: -1px;
-  width: clamp(120px, 22vw, 350px);
+  width: var(--gift-branch-width);
   height: auto;
   filter: drop-shadow(2px 6px 6px #26392b32);
 }
@@ -23,7 +24,7 @@
   100% { transform: translate3d(0, calc(100vh + 48px), 0) rotate(130deg); }
 }
 @media (max-width: 600px) {
-  .gift-winter-branch { width: clamp(88px, 25vw, 148px); }
+  :root { --gift-branch-width: clamp(88px, 25vw, 148px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gift-snowflake { animation: none; top: var(--still-y); }
@@ -35,9 +36,14 @@
 :root[data-gift-season="winter"] body {
   background: linear-gradient(160deg, #c5b5cf, #dfd2e6 52%, #e8e1eb) fixed;
 }
-:root[data-gift-season="winter"] .site-header strong {
-  position: relative;
-  z-index: 116;
+:root[data-gift-branch] .site-header {
+  padding-inline-start: calc(var(--gift-branch-width) + 10px);
+}
+:root[data-gift-branch] .site-header strong {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  :root[data-gift-branch] .site-header .background-controls span { display: none; }
 }
 :root[data-gift-season="winter"] .gift-snowflake {
   text-shadow: 0 1px 3px #574265a6;

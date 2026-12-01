@@ -78,6 +78,47 @@ async function controllerForGift() {
   });
 }
 
+function initializeGiftMenuNavigation() {
+  const menu = document.querySelector('.site-menu');
+  const future = document.querySelector('.future-page');
+  menu?.addEventListener('click', event => {
+    const link = event.target.closest('nav a[href^="#"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const hash = link.getAttribute('href');
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    menu.open = false;
+
+    const url = new URL(location.href);
+    const leavingFuture = future && !future.hidden;
+    if (leavingFuture) {
+      showFuturePage(false);
+      url.searchParams.delete('seite');
+    }
+    url.hash = hash;
+    if (url.href !== location.href) history.pushState({ future: false }, '', url);
+
+    const navigate = () => {
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    if (leavingFuture) requestAnimationFrame(navigate);
+    else navigate();
+  }, true);
+
+  // The story's popstate handler resets to the top when switching page views.
+  // For history moves within the story, let the browser restore its position.
+  window.addEventListener('popstate', event => {
+    if (future?.hidden && new URL(location.href).searchParams.get('seite') !== 'zukunft') {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+}
+
 function initializeGiftAnimationUpdates() {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const style = document.createElement('style');
@@ -294,12 +335,13 @@ form.addEventListener('submit', async event => {
       event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
     document.write(html);
-    document.write('<link rel="stylesheet" href="seasonal.css?v=winter1">');
+    document.write('<link rel="stylesheet" href="seasonal.css?v=winter2">');
     if (typeof installSeasonalDecor === 'function') {
       const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
       document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);
     }
     document.write(`<script>(${initializeGiftAnimationUpdates.toString()})();</script>`);
+    document.write(`<script>(${initializeGiftMenuNavigation.toString()})();</script>`);
     document.close();
     installMediaHydrator(document, key);
   } catch (error) {
