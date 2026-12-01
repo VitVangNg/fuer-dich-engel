@@ -329,24 +329,55 @@ form.addEventListener('submit', async event => {
     const key = await crypto.subtle.deriveKey({
       name: 'PBKDF2', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations, hash: 'SHA-256',
     }, passphraseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const html = new TextDecoder().decode(await decryptFile(base, revision, 'index.html', key));
-    const controller = await controllerForGift();
+    const dateInBerlin = () => new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Berlin',
+    }).format(new Date());
+    async function openGiftPage() {
+      const html = new TextDecoder().decode(await decryptFile(base, revision, 'index.html', key));
+      await controllerForGift();
+      field.value = '';
+      document.open();
+      navigator.serviceWorker.addEventListener('message', event => {
+        if (event.data !== 'gift-media-key') return;
+        event.ports[0]?.postMessage({ key, revision: mediaRevision });
+      });
+      document.write(html);
+      document.write('<link rel="stylesheet" href="seasonal.css?v=album5">');
+      if (typeof installSeasonalDecor === 'function') {
+        const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
+        document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);
+      }
+      document.write(`<script>(${initializeGiftAnimationUpdates.toString()})();</script>`);
+      document.write(`<script>(${initializeGiftMenuNavigation.toString()})();</script>`);
+      document.close();
+      installMediaHydrator(document, key);
+    }
+
+    const today = dateInBerlin();
+    if (today < '2026-12-01' || today > '2026-12-24') {
+      await openGiftPage();
+      return;
+    }
+
+    const calendar = new TextDecoder().decode(await decryptFile(base, revision, 'advent-2026.html', key));
     field.value = '';
     document.open();
-    navigator.serviceWorker.addEventListener('message', event => {
-      if (event.data !== 'gift-media-key') return;
-      event.ports[0]?.postMessage({ key, revision: mediaRevision });
-    });
-    document.write(html);
-    document.write('<link rel="stylesheet" href="seasonal.css?v=album5">');
-    if (typeof installSeasonalDecor === 'function') {
-      const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
-      document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);
-    }
-    document.write(`<script>(${initializeGiftAnimationUpdates.toString()})();</script>`);
-    document.write(`<script>(${initializeGiftMenuNavigation.toString()})();</script>`);
+    document.write(calendar);
     document.close();
-    installMediaHydrator(document, key);
+
+    const gift = document.getElementById('gift');
+    gift.addEventListener('click', async () => {
+      if (dateInBerlin() < '2026-12-24' || gift.disabled) return;
+      gift.disabled = true;
+      try {
+        await openGiftPage();
+      } catch (error) {
+        console.error('Gift page unavailable:', error);
+        const message = document.getElementById('door-text');
+        if (message) message.textContent = 'Das Geschenk konnte gerade nicht geladen werden. Versuch es noch einmal.';
+        gift.disabled = false;
+      }
+    });
   } catch (error) {
     console.error('Gift unlock failed:', error);
     status.textContent = error.name === 'OperationError'
