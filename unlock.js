@@ -78,6 +78,44 @@ async function controllerForGift() {
   });
 }
 
+// Apply the animation fixes after unlocking the existing encrypted payload.
+function applyGiftAnimationUpdate(html) {
+  const cover = /(<label class="card window-cover" for="memory-7" tabindex="0">\n)(<img[^>]*>)/;
+  const surprise = /(<input[^>]*id="memory-2"[\s\S]*?)(<details class="secret")(?=>)/;
+  const changes = [
+    [
+      ".fx-paint {\n  inset: 0;\n  display: grid;\n  place-items: center;\n  background: #21152855;\n}\n.fx-paint-wall {\n  position: relative;\n  width: min(80vw, 45vh, 460px);\n  width: min(80vw, 45dvh, 460px);\n  aspect-ratio: 9 / 16;\n  background: repeating-linear-gradient(106deg, #8a6d8210 0 1px, transparent 1px 5px), #e9dce6;\n  box-shadow: 0 18px 64px #1c10295c;\n}\n.fx-paint-wall img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  clip-path: inset(0 100% 0 0);\n}\n",
+      ".apartment-cover-photo { position: relative; overflow: hidden; }\n.apartment-cover-photo .fx-paint { position: absolute; inset: 0; pointer-events: none; }\n"
+    ],
+    [
+      "body:has(.fx-paint:not(.is-finished)) #memory-7 ~ .native-overlay .modalimg {\n  visibility: hidden;\n}\n.fx-paint.is-finished { animation: paint-photo-out .4s .65s ease both; }\n.fx-paint.is-finished .roller { opacity: 0; transition: opacity .2s ease; }\n@keyframes paint-photo-out { to { opacity: 0; } }",
+      ""
+    ],
+    [
+      "function paintApartmentPhoto() {\n  const toggle = document.getElementById('memory-7');\n  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n\n  const sourcePhoto = document.querySelector('#memory-7 ~ .native-overlay .modalimg');\n  const stage = document.createElement('div');\n  stage.className = 'fx-paint';\n  const wall = document.createElement('div');\n  wall.className = 'fx-paint-wall';\n  const photo = new Image();\n  photo.alt = '';\n  photo.src = sourcePhoto.currentSrc || sourcePhoto.src;\n  const roller = document.createElement('i');\n  roller.className = 'roller';\n  wall.append(photo, roller);\n  stage.append(wall);\n  screenEffects.append(stage);\n\n  const strokeCount = 5;\n  const strokeLength = 550;\n  const shiftLength = 125;\n  const cycle = strokeLength + shiftLength;\n  let startedAt;\n\n  function paintFrame(now) {\n    if (!toggle.checked || !stage.isConnected) {\n      stage.remove();\n      return;\n    }\n    startedAt ??= now;\n    const elapsed = now - startedAt;\n    const stroke = Math.min(strokeCount - 1, Math.floor(elapsed / cycle));\n    const offset = elapsed - stroke * cycle;\n    const progress = Math.min(1, offset / strokeLength);\n    const eased = progress * progress * (3 - 2 * progress);\n    const movingUp = stroke % 2 === 0;\n    const edge = movingUp ? (1 - eased) * 100 : eased * 100;\n    const left = stroke * 100 / strokeCount;\n    const right = (stroke + 1) * 100 / strokeCount;\n    const clip = movingUp\n      ? `0 0, ${left}% 0, ${left}% ${edge}%, ${right}% ${edge}%, ${right}% 100%, 0 100%`\n      : `0 0, ${right}% 0, ${right}% ${edge}%, ${left}% ${edge}%, ${left}% 100%, 0 100%`;\n    photo.style.clipPath = `polygon(${clip})`;\n    const shift = Math.max(0, offset - strokeLength) / shiftLength;\n    roller.style.left = `${left + shift * 100 / strokeCount}%`;\n    roller.style.top = `${edge}%`;\n\n    if (stroke === strokeCount - 1 && progress === 1) {\n      photo.style.clipPath = 'none';\n      stage.classList.add('is-finished');\n      stage.addEventListener('animationend', () => stage.remove(), {once: true});\n      return;\n    }\n    requestAnimationFrame(paintFrame);\n  }\n\n  photo.decode().then(() => requestAnimationFrame(paintFrame), () => stage.remove());\n}\n",
+      "function paintApartmentPhoto(photo) {\n  const stage = document.createElement('div');\n  stage.className = 'fx-paint';\n  stage.setAttribute('aria-hidden', 'true');\n  const roller = document.createElement('i');\n  roller.className = 'roller';\n  stage.append(roller);\n  photo.parentElement.append(stage);\n  photo.style.clipPath = 'inset(0 100% 0 0)';\n\n  const strokeCount = 5;\n  const strokeLength = 550;\n  const shiftLength = 125;\n  const cycle = strokeLength + shiftLength;\n  let startedAt;\n\n  function paintFrame(now) {\n    if (!stage.isConnected) return;\n    startedAt ??= now;\n    const elapsed = now - startedAt;\n    const stroke = Math.min(strokeCount - 1, Math.floor(elapsed / cycle));\n    const offset = elapsed - stroke * cycle;\n    const progress = Math.min(1, offset / strokeLength);\n    const eased = progress * progress * (3 - 2 * progress);\n    const movingUp = stroke % 2 === 0;\n    const edge = movingUp ? (1 - eased) * 100 : eased * 100;\n    const left = stroke * 100 / strokeCount;\n    const right = (stroke + 1) * 100 / strokeCount;\n    const clip = movingUp\n      ? `0 0, ${left}% 0, ${left}% ${edge}%, ${right}% ${edge}%, ${right}% 100%, 0 100%`\n      : `0 0, ${right}% 0, ${right}% ${edge}%, ${left}% ${edge}%, ${left}% 100%, 0 100%`;\n    photo.style.clipPath = `polygon(${clip})`;\n    const shift = Math.max(0, offset - strokeLength) / shiftLength;\n    roller.style.left = `${left + shift * 100 / strokeCount}%`;\n    roller.style.top = `${edge}%`;\n\n    if (stroke === strokeCount - 1 && progress === 1) {\n      photo.style.removeProperty('clip-path');\n      stage.remove();\n      return;\n    }\n    requestAnimationFrame(paintFrame);\n  }\n\n  requestAnimationFrame(paintFrame);\n}\n\nconst apartmentPhoto = document.querySelector('.apartment-cover-photo img');\nif ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {\n  let visible = false;\n  let played = false;\n  function playApartmentPhoto() {\n    if (!visible || played || !apartmentPhoto.complete || !apartmentPhoto.naturalWidth) return;\n    if (apartmentPhoto.dataset.giftSrc && !apartmentPhoto.currentSrc.startsWith('blob:')) return;\n    played = true;\n    apartmentObserver.disconnect();\n    apartmentPhoto.removeEventListener('load', playApartmentPhoto);\n    paintApartmentPhoto(apartmentPhoto);\n  }\n\n  const apartmentObserver = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;\n    playApartmentPhoto();\n  }, { threshold: 0.35 });\n  apartmentPhoto.addEventListener('load', playApartmentPhoto);\n  apartmentObserver.observe(apartmentPhoto);\n}\n\n"
+    ],
+    [
+      "  if (id === 'memory-7') {\n    paintApartmentPhoto();\n    return;\n  }\n",
+      ""
+    ],
+    [
+      "const quiz = document.getElementById('kennlernquiz');",
+      "const quackieSurprise = document.getElementById('quackie-surprise');\nquackieSurprise.addEventListener('toggle', () => {\n  if (!quackieSurprise.open) return;\n  const dialog = quackieSurprise.closest('.native-window');\n  const photo = quackieSurprise.querySelector('img');\n  requestAnimationFrame(() => {\n    if (!quackieSurprise.open || !dialog.getClientRects().length) return;\n    const top = dialog.scrollTop + photo.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 16;\n    dialog.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });\n  });\n});\n\nconst quiz = document.getElementById('kennlernquiz');"
+    ]
+  ];
+
+  if (!cover.test(html) || !surprise.test(html) ||
+      changes.some(([before]) => html.indexOf(before) < 0 || html.indexOf(before) !== html.lastIndexOf(before))) {
+    return html;
+  }
+
+  for (const [before, after] of changes) html = html.replace(before, () => after);
+  return html
+    .replace(cover, '$1<div class="apartment-cover-photo">\n$2\n</div>')
+    .replace(surprise, '$1$2 id="quackie-surprise"');
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   button.disabled = true;
@@ -99,7 +137,7 @@ form.addEventListener('submit', async event => {
       if (event.data !== 'gift-media-key') return;
       event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
-    document.write(html);
+    document.write(applyGiftAnimationUpdate(html));
     document.close();
     installMediaHydrator(document, key);
   } catch (error) {
