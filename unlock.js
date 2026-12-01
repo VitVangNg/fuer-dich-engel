@@ -335,7 +335,7 @@ form.addEventListener('submit', async event => {
       event.ports[0]?.postMessage({ key, revision: mediaRevision });
     });
     document.write(html);
-    document.write('<link rel="stylesheet" href="seasonal.css?v=winter2">');
+    document.write('<link rel="stylesheet" href="seasonal.css?v=winter3">');
     if (typeof installSeasonalDecor === 'function') {
       const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
       document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);

@@ -48,3 +48,16 @@
 :root[data-gift-season="winter"] .gift-snowflake {
   text-shadow: 0 1px 3px #574265a6;
 }
+
+#unsere-augen {
+  padding-block-end: clamp(18px, 3vw, 36px);
+}
+#unsere-augen .sectiontop {
+  margin-block-end: 0;
+}
+#unsere-augen .window-cover {
+  height: auto;
+}
+#unsere-augen + #soundtrack {
+  padding-block-start: clamp(28px, 5vw, 56px);
+}
