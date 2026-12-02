@@ -18,9 +18,6 @@ button:disabled { opacity: .65; cursor: wait }
 #status { margin: .9rem 0 0; min-height: 1.4em }
 .account-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 
-:root[data-gift-branch] body {
-  background: radial-gradient(ellipse at 50% 30%, #f5e6ee, transparent 70%), linear-gradient(145deg, #aa8fb6, #ddc9db);
-}
 :root[data-gift-branch] main {
   position: relative; z-index: 116; padding-top: 2.4rem; border-color: #dfc5c6;
   background: #fff8f1; box-shadow: 0 1rem 3rem #38234830;
@@ -39,6 +36,35 @@ button:disabled { opacity: .65; cursor: wait }
   background: #ffe4a0; box-shadow: 0 0 9px 3px #ffd17a99;
 }
 .unlock-lights i:nth-child(odd) { transform: translateY(-3px); }
+</style>
+<style>:root{--market:url("christmas-market.webp")}
+html { background: #30243f; }
+:root[data-gift-branch] body {
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, #36224b3d 0%, #432e5626 54%, #30203645 100%),
+    var(--market) center 55% / cover no-repeat,
+    #6c547e;
+  color: #382348;
+}
+main {
+  position: relative; z-index: 1;
+  max-width: 24rem; width: 100%; padding: 2rem clamp(1.3rem, 5vw, 2.2rem) 1.65rem;
+  background: #fff8f1f5; border: 1px solid #fff3e5;
+  box-shadow: 0 16px 55px #22143165, inset 0 0 0 5px #debcac34;
+}
+h1 { margin-bottom: 1.45rem; color: #503048; font: clamp(2.15rem, 7vw, 2.75rem)/1.08 Georgia, serif; text-align: center; }
+label { font-size: .9rem; font-weight: 600; }
+input { background: #fffdf9; }
+button { background: #753750; border-color: #753750; }
+input:focus-visible, button:focus-visible { outline: 2px solid #925372; outline-offset: 3px; }
+.unlock-lights { display: flex; justify-content: space-evenly; position: relative; height: 20px; margin: 0 0 1rem; }
+.gift-winter { z-index: 0; }
+.gift-winter-branch { width: clamp(110px, 22vw, 340px); }
+@media (max-width: 600px) {
+  :root[data-gift-branch] body { background-position: center, 42% 60%; }
+  main { width: min(100%, 22rem); }
+}
 </style>
 <main>
   <div class="unlock-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
