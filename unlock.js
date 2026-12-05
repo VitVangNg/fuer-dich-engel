@@ -366,18 +366,53 @@ form.addEventListener('submit', async event => {
     document.close();
 
     const gift = document.getElementById('gift');
-    gift.addEventListener('click', async () => {
-      if (dateInBerlin() < '2026-12-24' || gift.disabled) return;
-      gift.disabled = true;
+    let openingGift = false;
+    async function showGift(fromCalendarDoor) {
+      if (openingGift) return;
+      openingGift = true;
+      if (fromCalendarDoor) gift.disabled = true;
       try {
         await openGiftPage();
       } catch (error) {
         console.error('Gift page unavailable:', error);
-        const message = document.getElementById('door-text');
-        if (message) message.textContent = 'Das Geschenk konnte gerade nicht geladen werden. Versuch es noch einmal.';
-        gift.disabled = false;
+        if (fromCalendarDoor) {
+          const message = document.getElementById('door-text');
+          if (message) message.textContent = 'Das Geschenk konnte gerade nicht geladen werden. Versuch es noch einmal.';
+          gift.disabled = false;
+        }
+        openingGift = false;
       }
+    }
+
+    gift.addEventListener('click', () => {
+      if (dateInBerlin() >= '2026-12-24' && !gift.disabled) showGift(true);
     });
+
+    const fourthLight = document.querySelector('.festive-lights > i:nth-child(4)');
+    if (fourthLight) {
+      const touchStyle = document.createElement('style');
+      touchStyle.textContent = `
+        .festive-lights > i:nth-child(4) { touch-action: manipulation; }
+        .festive-lights > i:nth-child(4)::after {
+          content: "";
+          position: absolute;
+          inset: -10px -8px;
+        }
+      `;
+      document.head.append(touchStyle);
+      let taps = 0;
+      let lastTap = 0;
+      fourthLight.addEventListener('click', event => {
+        if (event.detail === 0 || openingGift) return;
+        const now = performance.now();
+        taps = now - lastTap > 650 ? 1 : taps + 1;
+        lastTap = now;
+        if (taps === 5) {
+          taps = 0;
+          showGift(false);
+        }
+      });
+    }
   } catch (error) {
     console.error('Gift unlock failed:', error);
     status.textContent = error.name === 'OperationError'
