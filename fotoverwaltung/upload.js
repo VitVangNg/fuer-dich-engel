@@ -93,8 +93,8 @@
     if(busy) return;
     const album=$("album").value, files=Array.from($("files").files);
     if(!Object.hasOwn(albums,album)||!files.length) return;
-    if(files.length>25||files.some(f=>!allowed.has(ext(f))||f.size===0||f.size>25*MiB)||files.reduce((a,f)=>a+f.size,0)>200*MiB){
-      status("Bitte höchstens 25 unterstützte Dateien mit maximal 25 MiB je Datei und 200 MiB insgesamt auswählen.","error"); return;
+    if(files.length>100||files.some(f=>!allowed.has(ext(f))||f.size===0||f.size>25*MiB)||files.reduce((a,f)=>a+f.size,0)>500*MiB){
+      status("Bitte höchstens 100 unterstützte Dateien mit maximal 25 MiB je Datei und 500 MiB insgesamt auswählen.","error"); return;
     }
     setBusy(true); $("progress").hidden=false; $("progress").max=files.length+3; $("progress").value=0; $("runlink").hidden=true;
     try {
