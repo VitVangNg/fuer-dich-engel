@@ -22,8 +22,11 @@
 <section class="panel" id="login">
 <h2>Zugang</h2>
 <p>Verwende deinen persönlichen, auf das private Foto-Repository beschränkten GitHub-Token.</p>
-<label for="token">Upload-Token</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub-Token">
-<button id="connect" type="button">Verbinden</button>
+<form id="loginform" autocomplete="on">
+<label for="username">Benutzername</label><input id="username" name="username" value="VitVangNg" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+<label for="token">Upload-Token (Passwort)</label><input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Aus Passwörter einfüllen" required>
+<button id="connect" type="submit">Verbinden</button>
+</form>
 <small>Der Token bleibt nur für diese Sitzung im Arbeitsspeicher. Er wird nicht in der Seite, in Cookies oder im lokalen Speicher abgelegt.</small>
 </section>
 <section class="panel" id="upload" hidden>

@@ -42,7 +42,7 @@
   }
   function setBusy(value) {
     busy = value;
-    for (const id of ["connect","token","album","files","logout"]) $(id).disabled = value;
+    for (const id of ["connect","username","token","album","files","logout"]) $(id).disabled = value;
     refresh();
   }
   function logout() {
@@ -53,7 +53,8 @@
     $("runlink").hidden = true; $("progress").hidden = true;
     status("Abgemeldet."); refresh();
   }
-  $("connect").addEventListener("click", async () => {
+  $("loginform").addEventListener("submit", async event => {
+    event.preventDefault();
     if (busy) return;
     token = $("token").value.trim();
     $("token").value = "";
