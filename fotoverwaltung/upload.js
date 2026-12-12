@@ -38,6 +38,7 @@
   function refresh() {
     const files = Array.from($("files").files);
     $("send").disabled = busy;
+    $("send").textContent = $("album").value === "arbeitsmaterial" ? "Arbeitsmaterial privat speichern" : "Fotos hochladen und Import starten";
     $("uploadhint").textContent = !token ? "Bitte erneut anmelden." : !$("album").value ? "Bitte zuerst ein Album auswählen." : !files.length ? "Bitte Fotos auswählen." : "Bereit zum Hochladen.";
     $("selection").textContent = files.length ? files.length + " Dateien · " + (files.reduce((n,f)=>n+f.size,0)/MiB).toFixed(1) + " MiB" : "";
   }
@@ -69,6 +70,7 @@
       const parsed = JSON.parse(new TextDecoder().decode(content));
       albums = Object.fromEntries(Object.entries(parsed).filter(([key,value])=>/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(key) && typeof value.label === "string"));
       if (!Object.keys(albums).length) throw new Error("Keine Albumordner gefunden.");
+      albums = {"arbeitsmaterial": {label:"🔒 Arbeitsmaterial – keine Veröffentlichung"}, ...albums};
       $("album").replaceChildren(new Option("Bitte auswählen",""));
       for (const [key,value] of Object.entries(albums)) {
         const label = key.startsWith("hamburg/") ? "Hamburg " + key.split("/")[1] + " – " + value.label : value.label;
@@ -108,7 +110,8 @@
       const ref=await api("/git/ref/heads/main");
       const parent=ref.object.sha;
       const commit=await api("/git/commits/"+parent);
-      const folder="inbox/"+album;
+      const isDraft = album === "arbeitsmaterial";
+      const folder = isDraft ? "arbeitsmaterial" : "inbox/"+album;
       const current=await api("/contents/"+route(folder)+"?ref="+parent);
       if(!Array.isArray(current)) throw new Error("Albumordner nicht gefunden.");
       const originals=current.filter(x=>x.type==="file"&&allowed.has(x.name.split(".").pop().toLowerCase()));
@@ -137,8 +140,8 @@
       $("progress").value=files.length+2;
       await api("/git/refs/heads/main","PATCH",{sha:next.sha,force:false});
       $("progress").value=files.length+3;
-      status(entries.length+" Dateien privat gespeichert. "+(files.length-entries.length)+" identische Dateien übersprungen.\nDer automatische Import sollte jetzt starten. Die Veröffentlichung ist damit noch nicht bestätigt.","success");
-      $("runlink").hidden=false; $("files").value=""; clearPreviews();
+      status(entries.length+" Dateien privat gespeichert. "+(files.length-entries.length)+" identische Dateien übersprungen.\n"+(isDraft ? "Arbeitsmaterial bleibt privat. Keine automatische Veröffentlichung." : "Der automatische Import sollte jetzt starten. Die Veröffentlichung ist damit noch nicht bestätigt."),"success");
+      $("runlink").hidden=isDraft; $("files").value=""; clearPreviews();
     } catch(e) { status(e.message+"\nFalls ein Upload abgebrochen ist, kannst du die Auswahl erneut senden. Es wird nichts erzwungen.","error"); }
     finally { setBusy(false); $("uploadhint").textContent = $("status").textContent; }
   });
