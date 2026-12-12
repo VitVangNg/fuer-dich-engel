@@ -10,7 +10,7 @@
     $("status").dataset.kind = kind;
   }
   async function api(path, method = "GET", data) {
-    if (!token || !path.startsWith("/")) throw new Error("Nicht verbunden.");
+    if (!token || (path !== "" && !path.startsWith("/"))) throw new Error("Nicht verbunden.");
     const response = await fetch(apiRoot + path, {
       method, redirect: "error", cache: "no-store", credentials: "omit",
       headers: {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"},
@@ -60,7 +60,7 @@
     if (!token.startsWith("github_pat_")) { token = ""; status("Bitte einen Fine-grained Personal Access Token verwenden.","error"); return; }
     setBusy(true); status("Verbindung wird geprüft …");
     try {
-      const repository = await api("/");
+      const repository = await api("");
       if (!repository.private || repository.full_name !== "VitVangNg/fuer-dich-engel-private") throw new Error("Privates Ziel-Repository nicht bestätigt.");
       const config = await api("/contents/scripts/photo_albums.json?ref=main");
       const content = Uint8Array.from(atob(config.content.replace(/\s/g,"")), c=>c.charCodeAt(0));
