@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:light;--ink:#342b3b;--muted:#72677a;--accent:#765675;--line:#e4dae5}*{box-sizing:border-box}body{margin:0;background:#f8f4f7;color:var(--ink);font:17px/1.5 system-ui,-apple-system,sans-serif}main{max-width:620px;margin:auto;padding:max(24px,env(safe-area-inset-top)) 18px max(36px,env(safe-area-inset-bottom))}h1{font-size:30px;margin:6px 0 4px;line-height:1.15}h2{font-size:20px;margin:0 0 12px}p{margin:8px 0 15px}.muted,small{color:var(--muted)}small{display:block;font-size:13px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}label{display:block;font-weight:650;margin:14px 0 6px}input,select,button{font:inherit;width:100%;border-radius:12px;padding:13px;border:1px solid #cdbfd0;min-height:48px}input,select{background:#fff;color:var(--ink)}button{background:var(--accent);color:white;border:0;font-weight:650;margin-top:12px;cursor:pointer}button.secondary{background:#f1e9f1;color:var(--ink)}button:disabled{opacity:.5;cursor:default}input[type=file]{padding:12px;background:#fcfafc}progress{width:100%;height:13px;accent-color:var(--accent)}#status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#status[data-kind=error]{color:#a12727}#status[data-kind=success]{color:#246244}a{color:var(--accent)}[hidden]{display:none!important}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}#previews{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}#previews img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee}footer{font-size:13px;text-align:center;color:var(--muted)}
 </style>
-<script src="upload.js" defer></script>
+<script src="upload.js?v=20261212-3" defer></script>
 </head>
 <body><main>
 <div class="eyebrow">Privater Arbeitsbereich</div>
@@ -34,8 +34,8 @@
 <label for="album">Album auswählen</label><select id="album"><option value="">Bitte auswählen</option></select>
 <label for="files">Fotos oder ZIP-Dateien auswählen</label><input id="files" type="file" multiple accept="image/*,.heic,.heif,.avif,.zip">
 <small>Bis zu 100 Dateien pro Upload, maximal 25 MiB pro Datei und 500 MiB insgesamt je Eingangsordner (einschließlich bereits vorhandener Originale).</small>
-<p id="selection" class="muted"></p><div id="previews"></div>
-<button id="send" type="button" disabled>Fotos hochladen und Import starten</button>
+<p id="selection" class="muted" aria-live="polite"></p><p id="uploadhint" role="status" class="muted"></p><div id="previews"></div>
+<button id="send" type="button">Fotos hochladen und Import starten</button>
 <button id="logout" type="button" class="secondary">Abmelden</button>
 </section>
 <section class="panel" aria-live="polite">

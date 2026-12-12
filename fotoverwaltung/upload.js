@@ -32,12 +32,13 @@
   }
   function ext(file) { return file.name.split(".").pop().toLowerCase(); }
   function clearPreviews() {
-    previews.forEach(URL.revokeObjectURL); previews = [];
+    previews.forEach(url => URL.revokeObjectURL(url)); previews = [];
     $("previews").replaceChildren();
   }
   function refresh() {
     const files = Array.from($("files").files);
-    $("send").disabled = busy || !token || !Object.hasOwn(albums,$("album").value) || !files.length;
+    $("send").disabled = busy;
+    $("uploadhint").textContent = !token ? "Bitte erneut anmelden." : !$("album").value ? "Bitte zuerst ein Album auswählen." : !files.length ? "Bitte Fotos auswählen." : "Bereit zum Hochladen.";
     $("selection").textContent = files.length ? files.length + " Dateien · " + (files.reduce((n,f)=>n+f.size,0)/MiB).toFixed(1) + " MiB" : "";
   }
   function setBusy(value) {
@@ -80,21 +81,27 @@
   });
   $("album").addEventListener("change",refresh);
   $("files").addEventListener("change",()=>{
+    refresh();
+    try {
     clearPreviews();
     for(const file of Array.from($("files").files).slice(0,12)){
       if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)) continue;
       const url=URL.createObjectURL(file); previews.push(url);
       const img=document.createElement("img"); img.src=url; img.alt="Ausgewähltes Foto"; $("previews").append(img);
     }
+    } catch (_) { /* Preview failure must not block uploading. */ }
     refresh();
   });
+  $("files").addEventListener("input",refresh);
   $("logout").addEventListener("click",logout);
   $("send").addEventListener("click", async()=>{
     if(busy) return;
     const album=$("album").value, files=Array.from($("files").files);
-    if(!Object.hasOwn(albums,album)||!files.length) return;
+    if(!token) { logout(); status("Bitte erneut anmelden.","error"); return; }
+    if(!Object.prototype.hasOwnProperty.call(albums,album)||!files.length) { $("uploadhint").textContent = !album ? "Bitte zuerst ein Album auswählen." : "Bitte Fotos auswählen."; return; }
+    $("uploadhint").textContent = "Upload wird gestartet …";
     if(files.length>100||files.some(f=>!allowed.has(ext(f))||f.size===0||f.size>25*MiB)||files.reduce((a,f)=>a+f.size,0)>500*MiB){
-      status("Bitte höchstens 100 unterstützte Dateien mit maximal 25 MiB je Datei und 500 MiB insgesamt auswählen.","error"); return;
+      status("Bitte höchstens 100 unterstützte Dateien mit maximal 25 MiB je Datei und 500 MiB insgesamt auswählen.","error"); $("uploadhint").textContent = $("status").textContent; return;
     }
     setBusy(true); $("progress").hidden=false; $("progress").max=files.length+3; $("progress").value=0; $("runlink").hidden=true;
     try {
@@ -133,7 +140,7 @@
       status(entries.length+" Dateien privat gespeichert. "+(files.length-entries.length)+" identische Dateien übersprungen.\nDer automatische Import sollte jetzt starten. Die Veröffentlichung ist damit noch nicht bestätigt.","success");
       $("runlink").hidden=false; $("files").value=""; clearPreviews();
     } catch(e) { status(e.message+"\nFalls ein Upload abgebrochen ist, kannst du die Auswahl erneut senden. Es wird nichts erzwungen.","error"); }
-    finally { setBusy(false); }
+    finally { setBusy(false); $("uploadhint").textContent = $("status").textContent; }
   });
   window.addEventListener("pagehide",()=>{token=""; $("token").value="";});
   window.addEventListener("pageshow",e=>{if(e.persisted&&!busy)logout();});
