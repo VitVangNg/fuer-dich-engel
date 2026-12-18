@@ -1,0 +1,75 @@
+/* All album tiles share one media ratio and caption area, independent of image dimensions. */
+.grid > .memory-item:has(> .window-cover) {
+  grid-column: auto !important;
+  min-width: 0;
+}
+.grid > .memory-item > .card.window-cover {
+  --album-paper: #fffaf8;
+  --album-fade: clamp(26px, 11vw, 45px);
+  display: flex !important;
+  flex-direction: column;
+  height: auto !important;
+  min-width: 0;
+  isolation: isolate;
+  background: var(--album-paper);
+  container-type: inline-size;
+}
+.grid > .memory-item > .card.window-cover > :is(img, .friendship-cover, .night-call-cover, .adventure-cover-art, .album-cover-media, .symbol) {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 5 / 3 !important;
+  object-fit: cover;
+  overflow: hidden;
+}
+.grid > .memory-item > .card.window-cover > .friendship-cover { display: grid; }
+.grid > .memory-item > .card.window-cover > :is(.night-call-cover, .symbol) { display: grid; place-items: center; }
+.grid > .memory-item > .card.window-cover > .symbol { padding: 0; }
+.grid > .memory-item > .card.window-cover > :is(.album-cover-media, .adventure-cover-art) > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover;
+}
+.grid > .memory-item > .card.window-cover > .body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 93px;
+  padding: 0 clamp(12px, 5cqw, 22px) 14px !important;
+  color: #342436;
+  background: var(--album-paper);
+}
+.grid > .memory-item > .card.window-cover > .body::before {
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--album-fade);
+  background: linear-gradient(to bottom, transparent, rgb(255 250 248 / 55%) 55%, var(--album-paper) 96%);
+  content: "";
+  pointer-events: none;
+}
+.grid > .memory-item > .card.window-cover > .body .date {
+  margin: 0 0 4px;
+  font-size: .78rem;
+  line-height: 1.3;
+  color: #60456b;
+}
+.grid > .memory-item > .card.window-cover > .body h3 {
+  margin: 0 !important;
+  min-height: 0 !important;
+  font-size: clamp(1rem, 7cqw, 1.35rem) !important;
+  line-height: 1.16;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+/* Narrow tiles can need a third title line or a second date line. */
+@container (max-width: 238px) {
+  .grid > .memory-item > .card.window-cover > .body { min-height: 108px; }
+}

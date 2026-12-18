@@ -343,6 +343,7 @@ form.addEventListener('submit', async event => {
       });
       document.write(html);
       document.write('<link rel="stylesheet" href="seasonal.css?v=album5">');
+      document.write('<link rel="stylesheet" href="album-layout.css?v=1">');
       if (typeof installSeasonalDecor === 'function') {
         const branchSource = new URL('winter-branch.webp?v=winter1', base).href;
         document.write(`<script>(${installSeasonalDecor.toString()})(${JSON.stringify(branchSource)});</script>`);
