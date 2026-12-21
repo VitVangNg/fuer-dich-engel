@@ -78,6 +78,81 @@ async function controllerForGift() {
   });
 }
 
+// Desktop cloudscape: keep the original touch layout, but avoid nested blur/mask
+// surfaces and stop animation work while the visitor scrolls or a scene is offscreen.
+function initializeFuturePerformance() {
+  const page = document.querySelector('.future-page');
+  if (!page || document.getElementById('gift-future-performance')) return;
+  const style = document.createElement('style');
+  style.id = 'gift-future-performance';
+  style.textContent = `
+    @media (min-width: 681px) and (hover: hover) and (pointer: fine) {
+      .future-page::before, .future-page::after {
+        filter: none;
+      }
+      .future-page .dream-window:nth-child(n) {
+        filter: none;
+        will-change: auto;
+      }
+      .future-page .cloud-frame {
+        filter: none;
+      }
+      .future-page .cloud-puff {
+        filter: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+        background: radial-gradient(ellipse closest-side at 46% 43%,
+          #fff 0%, #fff 40%, #f9fafb 59%, #e8ecf1b3 77%, #dce2eb40 90%, transparent 100%);
+      }
+      .future-page .cloud-veil::before {
+        filter: none;
+        background: radial-gradient(ellipse closest-side, #f8f9fbdd 0%, #f8f9fb99 53%, transparent 100%);
+      }
+      .future-page .dream-photo { will-change: auto; }
+      .future-page.is-future-scrolling .dream-window,
+      .future-page.is-future-scrolling .dream-photo,
+      .future-page.is-future-scrolling .cloud-veil::before,
+      .future-page .dream-window.is-future-offscreen,
+      .future-page .dream-window.is-future-offscreen .dream-photo,
+      .future-page .dream-window.is-future-offscreen .cloud-veil::before {
+        animation-play-state: paused;
+      }
+    }
+  `;
+  document.head.append(style);
+  const desktop = matchMedia('(min-width: 681px) and (hover: hover) and (pointer: fine)');
+  const scenes = [...page.querySelectorAll('.dream-window')];
+  let idleTimer;
+  let observer;
+  const resume = () => {
+    clearTimeout(idleTimer);
+    page.classList.remove('is-future-scrolling');
+  };
+  const onScroll = () => {
+    if (!desktop.matches || page.hidden || document.hidden) return;
+    if (!page.classList.contains('is-future-scrolling')) page.classList.add('is-future-scrolling');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(resume, 180);
+  };
+  const configure = () => {
+    resume();
+    observer?.disconnect();
+    observer = undefined;
+    window.removeEventListener('scroll', onScroll);
+    scenes.forEach(scene => scene.classList.remove('is-future-offscreen'));
+    if (!desktop.matches) return;
+    window.addEventListener('scroll', onScroll, {passive: true});
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.classList.toggle('is-future-offscreen', !entry.isIntersecting);
+      }, {rootMargin: '80px 0px'});
+      scenes.forEach(scene => observer.observe(scene));
+    }
+  };
+  desktop.addEventListener('change', configure);
+  configure();
+}
+
 function initializeGiftMenuNavigation() {
   const menu = document.querySelector('.site-menu');
   const future = document.querySelector('.future-page');
@@ -429,6 +504,7 @@ form.addEventListener('submit', async event => {
       document.write(`<script>(${initializeGiftAnimationUpdates.toString()})();</script>`);
       document.write(`<script>(${initializeGiftMenuNavigation.toString()})();</script>`);
       document.close();
+      initializeFuturePerformance();
       installMediaHydrator(document, key);
       installGiftCopyProtection();
     }
