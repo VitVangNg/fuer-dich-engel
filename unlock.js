@@ -506,6 +506,19 @@ form.addEventListener('submit', async event => {
       document.close();
       initializeFuturePerformance();
       installMediaHydrator(document, key);
+      // The private narration is split into individually sealed media chunks.
+      const letterVoice = document.getElementById('letter-voice');
+      if (letterVoice) {
+        Promise.all(Array.from({ length: 8 }, (_, i) =>
+          decryptFile(base, mediaRevision, 'assets/letter-voice-v2.part' + i, key)
+        )).then(parts => {
+          letterVoice.src = URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
+          letterVoice.dispatchEvent(new Event('gift-voice-ready'));
+        }).catch(error => {
+          console.error('Encrypted letter narration unavailable', error);
+          letterVoice.dispatchEvent(new Event('gift-voice-error'));
+        });
+      }
       installGiftCopyProtection();
     }
 
