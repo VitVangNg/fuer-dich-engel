@@ -316,6 +316,84 @@ function initializeGiftAnimationUpdates() {
   }
 }
 
+
+// The controls below deter casual copying; they do not prevent OS screenshots.
+function installGiftCopyProtection() {
+  if (document.getElementById('gift-copy-protection-style')) return;
+  const style = document.createElement('style');
+  style.id = 'gift-copy-protection-style';
+  style.textContent = String.raw`
+    img, picture, video, canvas {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #gift-copy-notice {
+      position: fixed; inset: 0; margin: auto;
+      box-sizing: border-box; width: min(90vw, 22rem); max-height: 85vh;
+      overflow: auto; padding: 1.65rem; border: 1px solid #977761;
+      border-radius: 1.2rem; background: #302426; color: #f1dcc5;
+      box-shadow: 0 16px 70px #0008; text-align: center;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    #gift-copy-notice::backdrop { background: #1b1018b3; }
+    #gift-copy-notice .gift-copy-symbol {
+      display: block; color: #dbb88d; width: 2rem; height: 2rem;
+      margin: 0 auto .85rem;
+    }
+    #gift-copy-notice h2 {
+      margin: 0 0 .8rem; color: #f1dcc5; font: 1.55rem/1.2 Georgia, serif;
+    }
+    #gift-copy-notice p { margin: .65rem 0; color: #e5d2c5; }
+    #gift-copy-notice .gift-copy-signature {
+      border-top: 1px solid #695147; margin: 1.1rem 0 .8rem;
+      padding-top: .75rem; color: #c9ab93; font-size: .85rem;
+    }
+    #gift-copy-notice button {
+      display: block; position: static; width: 100%; margin: .75rem 0 0;
+      padding: .7rem 1rem; border-radius: .55rem; background: #d0b08d;
+      color: #302221; border: 0; font: 600 1rem/1.4 system-ui, sans-serif;
+      cursor: pointer; min-height: 44px;
+    }
+    #gift-copy-notice button:focus-visible { outline: 2px solid #fff3da; outline-offset: 3px; }
+    @media print {
+      img, picture, video, canvas, svg, object, embed, iframe,
+      #gift-copy-notice { display: none !important; }
+      *, *::before, *::after { background-image: none !important; }
+    }
+  `;
+  document.head.append(style);
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'gift-copy-notice';
+  dialog.setAttribute('aria-labelledby', 'gift-copy-title');
+  dialog.setAttribute('aria-describedby', 'gift-copy-description');
+  dialog.innerHTML = '<svg class="gift-copy-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v5m0 3h.01"/></svg><h2 id="gift-copy-title">Geschützte Erinnerungen</h2><p id="gift-copy-description">Diese Webseite enthält persönliche und private Erinnerungen.</p><p>Das unerlaubte Kopieren, Speichern und Weitergeben der Bilder und Inhalte ist untersagt.</p><p class="gift-copy-signature">Für Dich, Engel ♡</p><button type="button" autofocus>Verstanden</button>';
+  document.body.append(dialog);
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+
+  document.addEventListener('contextmenu', event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    // Keep password managers, accessibility and normal editing available.
+    if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), #gift-copy-notice')) return;
+    if (event.cancelable) event.preventDefault();
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else window.alert('Geschützte Erinnerungen: Das unerlaubte Kopieren, Speichern und Weitergeben der Bilder und Inhalte ist untersagt.');
+    }
+  }, { capture: true });
+  document.addEventListener('dragstart', event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (target?.closest('img, picture, video, canvas') ||
+        target?.closest('a')?.querySelector('img, picture, video, canvas')) {
+      event.preventDefault();
+    }
+  }, { capture: true });
+}
+
+installGiftCopyProtection();
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   button.disabled = true;
@@ -352,6 +430,7 @@ form.addEventListener('submit', async event => {
       document.write(`<script>(${initializeGiftMenuNavigation.toString()})();</script>`);
       document.close();
       installMediaHydrator(document, key);
+      installGiftCopyProtection();
     }
 
     const today = dateInBerlin();
@@ -365,6 +444,7 @@ form.addEventListener('submit', async event => {
     document.open();
     document.write(calendar);
     document.close();
+    installGiftCopyProtection();
 
     const gift = document.getElementById('gift');
     let openingGift = false;
